@@ -111,7 +111,7 @@ const QUESTIONS = [
 ];
 const FINAL = {q: "Ví dụ mà lên Lào Cai, có được Ngân đưa đi chơi hong?", yes: "Có chứ 🥰", no: "Hong"};
 const INTRO = {title: "Có mấy câu hỏi nhỏ cho Ngân nè", sub: "Trả lời thật lòng nha 🙂", btn: "Bắt đầu thui"};
-/* Google Form nhận câu trả lời: url = .../formResponse, entries = 8 mã entry.xxx theo thứ tự câu hỏi */
+/* Google Form nhận câu trả lời: url = .../formResponse; entries = 1 mã entry.xxx (gom tất cả vào 1 ô) hoặc 8 mã theo thứ tự câu hỏi */
 const FORM = {url: "", entries: []};
 const END_TEXT = "Yayyy! 💖";
 const TEASE = ["Nút đó ngại quá trốn mất rùi 🙈", "Chỉ còn một lựa chọn thui nè 😌", "Bấm hong được đâu nha 😝"];
@@ -316,7 +316,8 @@ addEventListener('hashchange', () => { if (location.hash === '#answers') showAns
 function sendForm() {
   if (!FORM.url || !FORM.entries.length) return;
   const body = new URLSearchParams();
-  FORM.entries.forEach((e, i) => body.append(e, i < QUESTIONS.length ? (answers[i] || '') : FINAL.yes));
+  if (FORM.entries.length === 1) body.append(FORM.entries[0], summary());
+  else FORM.entries.forEach((e, i) => body.append(e, i < QUESTIONS.length ? (answers[i] || '') : FINAL.yes));
   try { fetch(FORM.url, {method: 'POST', mode: 'no-cors', body, keepalive: true}).catch(() => {}); } catch (e) {}
 }
 
