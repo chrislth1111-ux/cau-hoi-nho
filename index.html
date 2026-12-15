@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mấy câu hỏi nhỏ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&subset=vietnamese&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3ea,#2a0f1c);--card:light-dark(#fff,#3d1729);--ink:light-dark(#3a1020,#ffe9f0);--soft:light-dark(#8a4a60,#e7aabd);--rose:#e8336b;--rose2:light-dark(#ffd0dc,#5a2238);--gold:#ffb938}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;display:grid;place-items:center;padding:20px 16px;min-height:100dvh;
+background-image:radial-gradient(circle at 15% 20%,light-dark(#ffc4d3,#4a1830) 0 120px,transparent 121px),radial-gradient(circle at 88% 82%,light-dark(#ffc4d3,#4a1830) 0 160px,transparent 161px)}
+main{width:min(520px,100%);background:var(--card);border-radius:28px;padding:32px 26px 28px;box-shadow:0 24px 60px -20px rgba(160,20,70,.35);position:relative;z-index:2;text-align:center}
+.heart{width:92px;height:92px;margin:0 auto 10px;display:block;animation:beat 1.4s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--rose2);transition:.3s}
+.dots i.on{background:var(--rose);width:26px;border-radius:9px}
+h1{font:800 clamp(24px,5.6vw,34px)/1.15 Fraunces,Georgia,serif;margin:0 0 22px}
+.opts{display:grid;gap:12px}
+button{-webkit-tap-highlight-color:transparent;font:800 17px Nunito,system-ui,sans-serif;min-height:52px;border-radius:16px;border:2px solid var(--rose2);background:transparent;color:var(--ink);padding:12px 18px;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+button:hover{border-color:var(--rose);transform:translateY(-2px)}
+button:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+.start,.yes{background:var(--rose);border-color:var(--rose);color:#fff}
+.yn{display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;min-height:120px}
+.yes{min-width:130px;font-size:20px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.no{min-width:130px;font-size:20px;transition:opacity .25s,transform .25s}
+.no.gone{opacity:0;transform:scale(0) rotate(25deg);pointer-events:none}
+.note{color:var(--soft);font-weight:700;min-height:1.6em;margin:14px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+.chips button{min-height:44px;font-size:15px;padding:8px 14px;border-radius:999px}
+.chips button.on{background:var(--rose2);border-color:var(--rose)}
+textarea{width:100%;font:600 16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:transparent;border:2px solid var(--rose2);border-radius:16px;padding:12px 14px;resize:vertical;min-height:96px}
+textarea:focus{outline:none;border-color:var(--rose)}
+.next{margin-top:14px;width:100%;background:var(--rose);border-color:var(--rose);color:#fff}
+.next:disabled{opacity:.45;cursor:default;transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+p.sub{color:var(--soft);margin:-10px 0 22px}
+.cust h3{font:800 16px Nunito,system-ui,sans-serif;color:var(--soft);margin:20px 0 10px}
+.cust label{display:block;font-weight:800;color:var(--soft);margin-top:8px}
+.cust label b{color:var(--rose);font-size:20px;margin-left:6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--rose);margin:0}
+.cust textarea{min-height:70px;margin-top:16px}
+.fade{animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#end{position:fixed;inset:0;z-index:4;display:none;overflow-y:auto;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;pointer-events:none}
+#end.show{display:flex}
+#end svg{width:min(340px,78vw);height:auto;overflow:visible}
+#end h2{font:800 clamp(32px,8vw,52px)/1.05 Fraunces,Georgia,serif;margin:8px 0 0;color:var(--ink);text-shadow:0 2px 0 var(--bg);animation:in .8s 1.6s ease both}
+#send{pointer-events:auto;margin-top:16px;background:var(--card);border-radius:20px;padding:16px 18px;width:min(380px,100%);box-shadow:0 12px 40px -16px rgba(160,20,70,.4);animation:in .8s 2.4s ease both;position:relative;z-index:5}
+#send p{margin:0 0 10px;font-weight:700;color:var(--soft)}
+#send .yes{width:100%}
+#ans{position:fixed;inset:0;z-index:6;background:var(--bg);overflow:auto;padding:24px 16px;display:none}
+#ans.show{display:block}
+#ans section{max-width:560px;margin:0 auto}
+#ans h1{text-align:left}
+#ans article{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:14px}
+#ans dt{color:var(--soft);font-weight:700;font-size:15px}
+#ans dd{margin:0 0 10px;font-weight:800}
+#ans time{display:block;color:var(--soft);font-size:14px;margin-bottom:8px}
+.stem{stroke-dasharray:300;stroke-dashoffset:300;animation:draw 1s ease forwards}
+.bloom{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .6s cubic-bezier(.3,1.6,.5,1) forwards}
+.wrap{transform-box:fill-box;transform-origin:center bottom;transform:translateY(40px);opacity:0;animation:up .7s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes up{to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="card">
+  <svg class="heart" viewBox="0 0 100 90" aria-hidden="true"><path d="M50 86C20 62 4 46 4 27 4 13 15 3 28 3c9 0 17 5 22 13C55 8 63 3 72 3c13 0 24 10 24 24 0 19-16 35-46 59z" fill="#e8336b"/><path d="M26 14c-8 1-13 7-13 15" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".6"/></svg>
+  <div id="stage"></div>
+</main>
+<canvas id="fx"></canvas>
+<div id="end" aria-live="polite">
+  <svg viewBox="0 0 300 330" aria-hidden="true">
+    <g id="stems"></g>
+    <g id="blooms"></g>
+    <g class="wrap">
+      <path d="M95 190 L150 320 L205 190 Z" fill="#f6d7a7"/>
+      <path d="M95 190 L150 320 L150 200 Z" fill="#eec58a"/>
+      <path d="M128 262 q22 -14 44 0 q-22 14 -44 0z" fill="#e8336b"/>
+      <path d="M150 262 l-22 34 M150 262 l22 34" stroke="#e8336b" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="150" cy="262" r="7" fill="#c21f54"/>
+    </g>
+  </svg>
+  <h2>Yayyy! 💖</h2>
+</div>
+<div id="ans"><section><h1>Câu trả lời của Ngân</h1><div id="ansList"><p class="note">Đang tải…</p></div></section></div>
+<script>
+{
+/* ✏️ Sửa câu hỏi ở đây. type "text": gõ câu trả lời (chips là gợi ý bấm nhanh). type "pick": chỉ bấm chọn. Câu cuối là câu Có / Hong. */
+const QUESTIONS = [
+  {q: "Ngân thích đồ ăn nước nào?", type: "text", chips: ["Việt Nam", "Hàn Quốc", "Nhật Bản", "Thái Lan", "Trung Quốc", "Ý", "Mỹ"]},
+  {q: "Ngân có từng muốn làm gì đó nhưng chưa có thời gian hay dịp nào để làm không?", type: "text"},
+  {q: "Nếu như được customize, thì Ngân sẽ custom bạn trai như nào :)))", type: "custom",
+   height: [155, 195, 175], weight: [45, 100, 68],
+   music: ["Ballad", "Pop", "Rap / Hip-hop", "Indie", "K-pop", "US-UK", "EDM", "Bolero"],
+   talent: ["Hát hay", "Đàn guitar", "Nấu ăn ngon", "Nhảy đẹp", "Chụp ảnh đẹp", "Chơi thể thao", "Vẽ", "Pha trò"],
+   signs: ["Bạch Dương", "Kim Ngưu", "Song Tử", "Cự Giải", "Sư Tử", "Xử Nữ", "Thiên Bình", "Bọ Cạp", "Nhân Mã", "Ma Kết", "Bảo Bình", "Song Ngư", "Cung nào cũng được"],
+   scorp: ["Rồi nè", "Chưa bao giờ"]},
+  {q: "Ngân hình như là ở Lào Cai hẳn rùi, vậy mà lỡ yêu xa thì có chịu hẻm?", type: "text", chips: ["Chịu chứ 😌", "Còn tùy người nha", "Hơi khó á", "Hong chịu đâu 😤"]},
+  {q: "Bông hoa nào là bông hoa Ngân thích nhất?", type: "text", chips: ["Hoa hồng", "Hướng dương", "Tulip", "Cẩm tú cầu", "Baby", "Cúc họa mi"]},
+  {q: "Ngân là cung gìiii", type: "pick", grid: true, chips: ["Bạch Dương", "Kim Ngưu", "Song Tử", "Cự Giải", "Sư Tử", "Xử Nữ", "Thiên Bình", "Bọ Cạp", "Nhân Mã", "Ma Kết", "Bảo Bình", "Song Ngư"]},
+  {q: "Ngân sinh năm bao nhiuuu, đã bị giục lấy chồng chưa ^^", type: "text"}
+];
+const FINAL = {q: "Ví dụ mà lên Lào Cai, có được Ngân đưa đi chơi hong?", yes: "Có chứ 🥰", no: "Hong"};
+const INTRO = {title: "Có mấy câu hỏi nhỏ cho Ngân nè", sub: "Trả lời thật lòng nha 🙂", btn: "Bắt đầu thui"};
+const END_TEXT = "Yayyy! 💖";
+const TEASE = ["Nút đó ngại quá trốn mất rùi 🙈", "Chỉ còn một lựa chọn thui nè 😌", "Bấm hong được đâu nha 😝"];
+
+const stage = document.getElementById('stage');
+const total = QUESTIONS.length + 1;
+const answers = [];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dots = i => '<div class="dots">' + Array.from({length: total}, (_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('') + '</div>';
+
+function intro() {
+  stage.innerHTML = `<div class="fade"><h1>${esc(INTRO.title)}</h1><p class="sub">${esc(INTRO.sub)}</p><button class="start" id="go">${esc(INTRO.btn)}</button></div>`;
+  document.getElementById('go').onclick = () => ask(0);
+}
+
+function ask(i) {
+  if (i >= QUESTIONS.length) return finalQ();
+  const {q, type, chips = [], grid} = QUESTIONS[i];
+  const chipHtml = chips.map((t, k) => `<button data-k="${k}">${esc(t)}</button>`).join('');
+  if (type === 'custom') return askCustom(i);
+  if (type === 'pick') {
+    stage.innerHTML = `<div class="fade">${dots(i)}<h1>${esc(q)}</h1><div class="${grid ? 'grid' : 'opts'}">${chipHtml}</div></div>`;
+    stage.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { answers[i] = chips[+b.dataset.k]; ask(i + 1); });
+    return;
+  }
+  stage.innerHTML = `<div class="fade">${dots(i)}<h1>${esc(q)}</h1>${chips.length ? `<div class="chips">${chipHtml}</div>` : ''}<textarea id="t" rows="3" placeholder="Viết câu trả lời ở đây…" aria-label="Câu trả lời"></textarea><button class="next" id="nx" disabled>Tiếp</button></div>`;
+  const t = document.getElementById('t'), nx = document.getElementById('nx');
+  t.value = answers[i] || '';
+  const sync = () => { nx.disabled = !t.value.trim(); stage.querySelectorAll('.chips button').forEach(b => b.classList.toggle('on', t.value.includes(chips[+b.dataset.k]))); };
+  t.oninput = sync; sync();
+  stage.querySelectorAll('.chips button').forEach(b => b.onclick = () => {
+    const c = chips[+b.dataset.k];
+    if (t.value.includes(c)) t.value = t.value.replace(c, '').replace(/^[,\s]+|[,\s]+$/g, '').replace(/,\s*,/g, ',');
+    else t.value = t.value.trim() ? t.value.trim() + ', ' + c : c;
+    sync();
+  });
+  nx.onclick = () => { answers[i] = t.value.trim(); ask(i + 1); };
+}
+
+function askCustom(i) {
+  const Q = QUESTIONS[i];
+  const group = (g, opts) => `<div class="chips" data-g="${g}">${opts.map((t, k) => `<button data-k="${k}">${esc(t)}</button>`).join('')}</div>`;
+  const range = (id, label, [min, max, val], unit) => `<label for="${id}">${label} <b id="${id}v">${val} ${unit}</b></label><input type="range" id="${id}" min="${min}" max="${max}" value="${val}">`;
+  stage.innerHTML = `<div class="fade">${dots(i)}<h1>${esc(Q.q)}</h1><div class="cust">
+    ${range('ch', 'Chiều cao', Q.height, 'cm')}
+    ${range('cw', 'Cân nặng', Q.weight, 'kg')}
+    <h3>Gu nhạc (chọn nhiều được)</h3>${group('music', Q.music)}
+    <h3>Tài lẻ (chọn nhiều được)</h3>${group('talent', Q.talent)}
+    <h3>Cung gì</h3>${group('sign', Q.signs)}
+    <h3>Ngân đã quen Bọ Cạp bao giờ chưa? 🦂</h3>${group('scorp', Q.scorp)}
+    <textarea id="t" rows="2" placeholder="Muốn custom thêm gì thì viết vào đây…" aria-label="Thêm"></textarea>
+  </div><button class="next" id="nx">Tiếp</button></div>`;
+  const single = {sign: true, scorp: true}, sel = {music: [], talent: [], sign: [], scorp: []};
+  stage.querySelectorAll('.cust .chips').forEach(box => {
+    const g = box.dataset.g, opts = {music: Q.music, talent: Q.talent, sign: Q.signs, scorp: Q.scorp}[g];
+    box.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const v = opts[+b.dataset.k];
+      if (single[g]) { sel[g] = sel[g][0] === v ? [] : [v]; box.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b && sel[g].length > 0)); }
+      else { sel[g] = sel[g].includes(v) ? sel[g].filter(x => x !== v) : sel[g].concat(v); b.classList.toggle('on'); }
+    });
+  });
+  [['ch', 'cm'], ['cw', 'kg']].forEach(([id, u]) => { const r = document.getElementById(id); r.oninput = () => { document.getElementById(id + 'v').textContent = r.value + ' ' + u; }; });
+  document.getElementById('nx').onclick = () => {
+    const pick = a => a.length ? a.join(', ') : 'chưa chọn';
+    const extra = document.getElementById('t').value.trim();
+    answers[i] = [
+      `Chiều cao: ${document.getElementById('ch').value} cm`,
+      `Cân nặng: ${document.getElementById('cw').value} kg`,
+      `Gu nhạc: ${pick(sel.music)}`,
+      `Tài lẻ: ${pick(sel.talent)}`,
+      `Cung: ${pick(sel.sign)}`,
+      `Đã quen Bọ Cạp chưa: ${pick(sel.scorp)}`
+    ].concat(extra ? `Thêm: ${extra}` : []).join('\n');
+    ask(i + 1);
+  };
+}
+
+function finalQ() {
+  stage.innerHTML = `<div class="fade">${dots(total - 1)}<h1>${esc(FINAL.q)}</h1><div class="yn"><button class="yes" id="yes">${esc(FINAL.yes)}</button><button class="no" id="no">${esc(FINAL.no)}</button></div><p class="note" id="note"></p></div>`;
+  const yes = document.getElementById('yes'), no = document.getElementById('no'), note = document.getElementById('note');
+  let gone = false;
+  const vanish = e => {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    if (gone) return;
+    gone = true;
+    no.classList.add('gone');
+    no.setAttribute('aria-hidden', 'true');
+    no.tabIndex = -1;
+    note.textContent = TEASE[Math.floor(Math.random() * TEASE.length)];
+    yes.style.transform = 'scale(1.25)';
+    setTimeout(() => { no.style.display = 'none'; yes.focus({preventScroll: true}); }, 260);
+  };
+  ['pointerenter', 'pointerdown', 'touchstart', 'focus', 'click'].forEach(ev => no.addEventListener(ev, vanish, {passive: false}));
+  yes.onclick = celebrate;
+}
+
+/* ---------- celebration ---------- */
+const cv = document.getElementById('fx'), cx = cv.getContext('2d');
+let parts = [], running = false;
+function size() { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener('resize', size);
+const COLORS = ['#ff4d7d', '#ffb938', '#ffe066', '#7ee0ff', '#c58bff', '#ffffff', '#ff8fb1'];
+function burst(x, y) {
+  const col = COLORS[Math.floor(Math.random() * COLORS.length)], n = 70;
+  for (let k = 0; k < n; k++) {
+    const ang = (Math.PI * 2 * k) / n, sp = 2 + Math.random() * 4.5;
+    parts.push({x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, life: 1, col, r: 2 + Math.random() * 1.6});
+  }
+}
+function rocket() {
+  const x = innerWidth * (0.12 + Math.random() * 0.76), ty = innerHeight * (0.1 + Math.random() * 0.35);
+  parts.push({x, y: innerHeight, vx: (Math.random() - .5) * 1.2, vy: -(9 + Math.random() * 3), life: 1, col: '#ffe9b0', r: 2.5, rocket: true, ty});
+}
+function tick() {
+  cx.globalCompositeOperation = 'destination-out';
+  cx.fillStyle = 'rgba(0,0,0,.22)';
+  cx.fillRect(0, 0, innerWidth, innerHeight);
+  cx.globalCompositeOperation = 'lighter';
+  const next = [];
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy;
+    if (p.rocket) {
+      p.vy += 0.12;
+      if (p.y <= p.ty || p.vy >= 0) { burst(p.x, p.y); continue; }
+    } else { p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.06; p.life -= 0.012; }
+    if (p.life <= 0) continue;
+    cx.globalAlpha = Math.max(p.life, 0);
+    cx.fillStyle = p.col;
+    cx.beginPath(); cx.arc(p.x, p.y, p.r, 0, 7); cx.fill();
+    next.push(p);
+  }
+  cx.globalAlpha = 1;
+  parts = next;
+  if (running || parts.length) requestAnimationFrame(tick);
+}
+
+function bouquet() {
+  const stems = document.getElementById('stems'), blooms = document.getElementById('blooms');
+  const F = [ // x, y, petal colour, centre colour, size
+    [150, 70, '#ff4d7d', '#ffd166', 34], [100, 100, '#ff8fb1', '#fff1a8', 28], [200, 100, '#ff8fb1', '#fff1a8', 28],
+    [70, 145, '#ffffff', '#ffb938', 24], [230, 145, '#ffffff', '#ffb938', 24], [125, 135, '#c2185b', '#ffd166', 26],
+    [178, 138, '#ff6f91', '#fff1a8', 25], [150, 120, '#ffd0dc', '#e8336b', 20]
+  ];
+  stems.innerHTML = F.map(([x, y], k) => `<path class="stem" style="animation-delay:${.3 + k * .08}s" d="M150 230 Q${(x + 150) / 2} ${(y + 230) / 2 + 20} ${x} ${y}" stroke="#3a9d5d" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')
+    + [[110, 175, -35], [190, 175, 35], [85, 160, -60], [215, 160, 60]].map(([x, y, r], k) => `<ellipse class="bloom" style="animation-delay:${.6 + k * .1}s" cx="${x}" cy="${y}" rx="22" ry="9" transform="rotate(${r} ${x} ${y})" fill="#4cb872"/>`).join('');
+  blooms.innerHTML = F.map(([x, y, c, m, s], k) => {
+    const petals = Array.from({length: 6}, (_, j) => { const a = j * 60 * Math.PI / 180; return `<ellipse cx="${(x + Math.cos(a) * s * .55).toFixed(1)}" cy="${(y + Math.sin(a) * s * .55).toFixed(1)}" rx="${(s * .48).toFixed(1)}" ry="${(s * .34).toFixed(1)}" transform="rotate(${j * 60} ${(x + Math.cos(a) * s * .55).toFixed(1)} ${(y + Math.sin(a) * s * .55).toFixed(1)})" fill="${c}" stroke="rgba(0,0,0,.08)"/>`; }).join('');
+    return `<g class="bloom" style="animation-delay:${1 + k * .12}s">${petals}<circle cx="${x}" cy="${y}" r="${(s * .32).toFixed(1)}" fill="${m}"/></g>`;
+  }).join('');
+}
+
+/* ---------- saving answers ---------- */
+let dbP = null;
+const getDb = () => Promise.resolve(null);
+const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+const summary = () => QUESTIONS.map((x, i) => `${i + 1}. ${x.q}\n→ ${answers[i]}`).concat(`${QUESTIONS.length + 1}. ${FINAL.q}\n→ ${FINAL.yes}`).join('\n\n');
+
+async function save() {
+  const db = await withTimeout(getDb(), 8000);
+  if (!db) return false;
+  try {
+    const rec = {at: Date.now(), answers: QUESTIONS.map((x, i) => ({q: x.q, a: answers[i]})).concat({q: FINAL.q, a: FINAL.yes})};
+    await withTimeout(db.collection('answers').add ? db.collection('answers').add(rec) : db.doc('answers/r' + rec.at + Math.random().toString(36).slice(2, 7)).set(rec), 8000).then(r => { if (r === null) throw 0; });
+    return true;
+  } catch (e) { return false; }
+}
+
+function showSend(saved) {
+  const box = document.getElementById('send'), msg = document.getElementById('sendMsg'), btn = document.getElementById('copy');
+  box.hidden = false;
+  if (saved) { msg.textContent = 'Câu trả lời đã được gửi đi rùi nha 💌'; btn.hidden = true; return; }
+  msg.textContent = 'Bước cuối: copy câu trả lời rồi nhắn gửi lại nha 💌';
+  btn.onclick = async () => {
+    try { await navigator.clipboard.writeText(summary()); btn.textContent = 'Đã copy! Dán vào tin nhắn gửi đi nha 💬'; }
+    catch (e) {
+      msg.textContent = 'Chụp màn hình đoạn này gửi lại nha 💌';
+      const pre = document.createElement('p');
+      pre.style.cssText = 'white-space:pre-line;text-align:left;color:var(--ink);font-weight:700;margin:0';
+      pre.textContent = summary();
+      btn.replaceWith(pre);
+    }
+  };
+}
+
+async function showAnswers() {
+  document.getElementById('ans').classList.add('show');
+  const list = document.getElementById('ansList');
+  const fail = t => { list.innerHTML = ''; const p = document.createElement('p'); p.className = 'note'; p.textContent = t; list.append(p); };
+  const db = await withTimeout(getDb(), 10000);
+  if (!db) return fail('Chưa xem được câu trả lời ở đây.');
+  try {
+    const snap = await withTimeout(db.collection('answers').get(), 10000);
+    if (!snap) return fail('Không tải được, thử lại sau chút nha.');
+    const docs = snap.docs.map(d => d.data()).sort((a, b) => b.at - a.at);
+    if (!docs.length) return fail('Chưa có câu trả lời nào.');
+    list.innerHTML = docs.map(d => `<article><time>${esc(new Date(d.at).toLocaleString())}</time><dl>${(d.answers || []).map(x => `<dt>${esc(x.q)}</dt><dd style="white-space:pre-line">${esc(x.a)}</dd>`).join('')}</dl></article>`).join('');
+  } catch (e) { fail('Không tải được câu trả lời.'); }
+}
+if (location.hash === '#answers') showAnswers();
+addEventListener('hashchange', () => { if (location.hash === '#answers') showAnswers(); });
+
+function celebrate() {
+  answers[QUESTIONS.length] = FINAL.yes;
+  document.getElementById('card').style.display = 'none';
+  document.querySelector('#end h2').textContent = END_TEXT;
+  bouquet();
+  document.getElementById('end').classList.add('show');
+  size(); running = true; tick();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let shots = 0;
+  const fire = () => { rocket(); if (Math.random() < .5) rocket(); if (++shots < (reduce ? 3 : 40)) setTimeout(fire, 350 + Math.random() * 400); else setTimeout(() => running = false, 1500); };
+  fire();
+}
+
+intro();
+}
+</script>
+</body>
+</html>
