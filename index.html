@@ -111,6 +111,8 @@ const QUESTIONS = [
 ];
 const FINAL = {q: "Ví dụ mà lên Lào Cai, có được Ngân đưa đi chơi hong?", yes: "Có chứ 🥰", no: "Hong"};
 const INTRO = {title: "Có mấy câu hỏi nhỏ cho Ngân nè", sub: "Trả lời thật lòng nha 🙂", btn: "Bắt đầu thui"};
+/* Google Form nhận câu trả lời: url = .../formResponse, entries = 8 mã entry.xxx theo thứ tự câu hỏi */
+const FORM = {url: "", entries: []};
 const END_TEXT = "Yayyy! 💖";
 const TEASE = ["Nút đó ngại quá trốn mất rùi 🙈", "Chỉ còn một lựa chọn thui nè 😌", "Bấm hong được đâu nha 😝"];
 
@@ -311,8 +313,16 @@ async function showAnswers() {
 if (location.hash === '#answers') showAnswers();
 addEventListener('hashchange', () => { if (location.hash === '#answers') showAnswers(); });
 
+function sendForm() {
+  if (!FORM.url || !FORM.entries.length) return;
+  const body = new URLSearchParams();
+  FORM.entries.forEach((e, i) => body.append(e, i < QUESTIONS.length ? (answers[i] || '') : FINAL.yes));
+  try { fetch(FORM.url, {method: 'POST', mode: 'no-cors', body, keepalive: true}).catch(() => {}); } catch (e) {}
+}
+
 function celebrate() {
   answers[QUESTIONS.length] = FINAL.yes;
+  sendForm();
   document.getElementById('card').style.display = 'none';
   document.querySelector('#end h2').textContent = END_TEXT;
   bouquet();
